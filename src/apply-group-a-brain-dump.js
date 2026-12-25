@@ -16,12 +16,28 @@ const path = require('node:path');
 
 const SECOND_BRAIN_DIR = process.env.SECOND_BRAIN_DIR || './second-brain';
 
+function localDate(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function isValidDate(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
 async function applyGroupABrainDump(entry) {
   const dest = process.env.SECOND_BRAIN_DIR || SECOND_BRAIN_DIR;
   await fs.mkdir(dest, { recursive: true });
   const file = path.join(dest, `${entry.id || entry.slug || 'untitled'}.md`);
+  const date = isValidDate(entry.date) ? entry.date : localDate();
   const body = [
     `# ${entry.title || 'Untitled'}`,
+    `Date: ${date}`,
     '',
     `> Brain-dump entry from ${entry.source || 'unknown'}`,
     '',
