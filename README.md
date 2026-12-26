@@ -25,3 +25,7 @@ The project glossary and terms are defined in [CONTEXT.md](CONTEXT.md).
 ## Data
 
 This repository holds no real data and no real account ids. Every example value in the documentation is a placeholder.
+
+## License
+
+MIT, see `LICENSE`.
