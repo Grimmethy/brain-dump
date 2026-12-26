@@ -17,7 +17,7 @@
 - [[doc/index/brain-dump-sorter|sorter/]] -- 1 file
 - [[doc/index/brain-dump-src|src/]] -- 3 files
 - [[doc/index/brain-dump-src-intake|src/intake/]] -- 2 files
-- [[doc/index/brain-dump-test|test/]] -- 3 files
+- [[doc/index/brain-dump-test|test/]] -- 4 files
 - [[doc/index/brain-dump-tests|tests/]] -- 1 file
 - [[doc/index/brain-dump-ui|ui/]] -- 1 file
 <!-- wiki-index:end -->
