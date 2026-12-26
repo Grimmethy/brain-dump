@@ -46,3 +46,56 @@ test('entry with a malformed date falls back to today', async () => {
   assert.ok(body.includes(`Date: ${localToday()}\n`), body);
   assert.ok(!body.includes('2024-13-45'));
 });
+
+async function writeAndList(entry) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'brain-dump-name-test-'));
+  const prev = process.env.SECOND_BRAIN_DIR;
+  process.env.SECOND_BRAIN_DIR = tmp;
+  try {
+    await applyGroupABrainDump(entry);
+    const files = fs.readdirSync(tmp);
+    assert.strictEqual(files.length, 1);
+    return { name: files[0], body: fs.readFileSync(path.join(tmp, files[0]), 'utf8') };
+  } finally {
+    if (prev === undefined) delete process.env.SECOND_BRAIN_DIR;
+    else process.env.SECOND_BRAIN_DIR = prev;
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+test('impossible calendar date that matches the shape falls back to today', async () => {
+  const body = await writeAndRead({ id: 'a4', title: 'T', source: 's', body: 'b', date: '2024-02-30' });
+  assert.ok(body.includes(`Date: ${localToday()}\n`), body);
+  assert.ok(!body.includes('2024-02-30'));
+});
+
+test('date with trailing text falls back to today', async () => {
+  const body = await writeAndRead({ id: 'a5', title: 'T', source: 's', body: 'b', date: '2024-03-15x' });
+  assert.ok(body.includes(`Date: ${localToday()}\n`), body);
+  assert.ok(!body.includes('2024-03-15x'));
+});
+
+test('valid leap day 2024-02-29 is kept', async () => {
+  const body = await writeAndRead({ id: 'a6', title: 'T', source: 's', body: 'b', date: '2024-02-29' });
+  assert.match(body, /^# T\nDate: 2024-02-29\n/);
+});
+
+test('missing title renders # Untitled', async () => {
+  const body = await writeAndRead({ id: 'a7', source: 's', body: 'b', date: '2024-03-15' });
+  assert.ok(body.startsWith('# Untitled\n'), body);
+});
+
+test('missing source renders unknown', async () => {
+  const body = await writeAndRead({ id: 'a8', title: 'T', body: 'b', date: '2024-03-15' });
+  assert.ok(body.includes('> Brain-dump entry from unknown\n'), body);
+});
+
+test('slug without id names the file after the slug', async () => {
+  const { name } = await writeAndList({ slug: 'my-note', title: 'T', source: 's', body: 'b' });
+  assert.strictEqual(name, 'my-note.md');
+});
+
+test('no id and no slug writes untitled.md', async () => {
+  const { name } = await writeAndList({ title: 'T', source: 's', body: 'b' });
+  assert.strictEqual(name, 'untitled.md');
+});
