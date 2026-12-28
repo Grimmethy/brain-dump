@@ -14,8 +14,6 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
-const SECOND_BRAIN_DIR = process.env.SECOND_BRAIN_DIR || './second-brain';
-
 function localDate(d = new Date()) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -31,7 +29,10 @@ function isValidDate(s) {
 }
 
 async function applyGroupABrainDump(entry) {
-  const dest = process.env.SECOND_BRAIN_DIR || SECOND_BRAIN_DIR;
+  const dest = process.env.SECOND_BRAIN_DIR;
+  if (!dest) {
+    throw new Error('SECOND_BRAIN_DIR is not set or empty; set it to the directory brain-dump entries are written to');
+  }
   await fs.mkdir(dest, { recursive: true });
   const file = path.join(dest, `${entry.id || entry.slug || 'untitled'}.md`);
   const date = isValidDate(entry.date) ? entry.date : localDate();
