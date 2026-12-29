@@ -100,22 +100,28 @@ test('no id and no slug writes untitled.md', async () => {
   assert.strictEqual(name, 'untitled.md');
 });
 
-test('unset or empty SECOND_BRAIN_DIR rejects naming the variable and writes no .md to cwd', async () => {
+async function rejectsWithoutDir(value) {
   const prev = process.env.SECOND_BRAIN_DIR;
   const mdFiles = () => fs.readdirSync(process.cwd()).filter((f) => f.endsWith('.md')).sort();
   try {
-    for (const value of [undefined, '']) {
-      if (value === undefined) delete process.env.SECOND_BRAIN_DIR;
-      else process.env.SECOND_BRAIN_DIR = value;
-      const before = mdFiles();
-      await assert.rejects(
-        applyGroupABrainDump({ id: 'u1', title: 'T', source: 's', body: 'b' }),
-        (err) => err instanceof Error && /SECOND_BRAIN_DIR/.test(err.message)
-      );
-      assert.deepStrictEqual(mdFiles(), before);
-    }
+    if (value === undefined) delete process.env.SECOND_BRAIN_DIR;
+    else process.env.SECOND_BRAIN_DIR = value;
+    const before = mdFiles();
+    await assert.rejects(
+      applyGroupABrainDump({ id: 'u1', title: 'T', source: 's', body: 'b' }),
+      (err) => err instanceof Error && /SECOND_BRAIN_DIR is not set or empty/.test(err.message)
+    );
+    assert.deepStrictEqual(mdFiles(), before);
   } finally {
     if (prev === undefined) delete process.env.SECOND_BRAIN_DIR;
     else process.env.SECOND_BRAIN_DIR = prev;
   }
+}
+
+test('unset SECOND_BRAIN_DIR rejects naming the variable and writes no .md to cwd', async () => {
+  await rejectsWithoutDir(undefined);
+});
+
+test('empty SECOND_BRAIN_DIR rejects naming the variable and writes no .md to cwd', async () => {
+  await rejectsWithoutDir('');
 });
