@@ -17,7 +17,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 function readProjectRegistry() {
-  const projectsPath = process.env.PROJECTS_JSON || './projects.json';
+  const projectsPath = process.env.PROJECTS_JSON;
+  if (!projectsPath) {
+    throw new Error('PROJECTS_JSON is not set or empty; set it to the path of the project registry file');
+  }
   const raw = fs.readFileSync(projectsPath, 'utf8');
   return JSON.parse(raw);
 }

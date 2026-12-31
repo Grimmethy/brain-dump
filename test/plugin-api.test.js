@@ -72,6 +72,43 @@ test('default project-registry reads projects.json', () => {
   }
 });
 
+test('readProjectRegistry throws naming PROJECTS_JSON when unset or empty, without reading cwd', () => {
+  const envBackup = process.env.PROJECTS_JSON;
+  const originalReadFileSync = fs.readFileSync;
+  const readPaths = [];
+  fs.readFileSync = (p, ...rest) => {
+    readPaths.push(String(p));
+    return originalReadFileSync(p, ...rest);
+  };
+
+  try {
+    for (const value of [undefined, '']) {
+      if (value === undefined) {
+        delete process.env.PROJECTS_JSON;
+      } else {
+        process.env.PROJECTS_JSON = value;
+      }
+      readPaths.length = 0;
+      assert.throws(
+        () => readProjectRegistry(),
+        (err) => err instanceof Error && err.message.includes('PROJECTS_JSON')
+      );
+      assert.strictEqual(
+        readPaths.filter((p) => p.includes('projects.json')).length,
+        0,
+        'must not read a projects.json path when PROJECTS_JSON is unset or empty'
+      );
+    }
+  } finally {
+    fs.readFileSync = originalReadFileSync;
+    if (envBackup === undefined) {
+      delete process.env.PROJECTS_JSON;
+    } else {
+      process.env.PROJECTS_JSON = envBackup;
+    }
+  }
+});
+
 test('originProjectFor returns entry.originProject', () => {
   const entry = { originProject: 'p1' };
   assert.strictEqual(originProjectFor(entry), 'p1');
