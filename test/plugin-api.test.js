@@ -109,14 +109,112 @@ test('readProjectRegistry throws naming PROJECTS_JSON when unset or empty, witho
   }
 });
 
+// ---------------------------------------------------------------------------
+// Test 1b: originProjectFor covers every || operand
+// ---------------------------------------------------------------------------
+
 test('originProjectFor returns entry.originProject', () => {
   const entry = { originProject: 'p1' };
   assert.strictEqual(originProjectFor(entry), 'p1');
 });
 
-test('deriveBelongsToProject falls back to originProjectFor', () => {
+test('originProjectFor prefers originProject over origin when both set', () => {
+  const entry = { originProject: 'p1', origin: 'p2' };
+  assert.strictEqual(originProjectFor(entry), 'p1');
+});
+
+test('originProjectFor falls back to origin when originProject absent', () => {
   const entry = { origin: 'p2' };
+  assert.strictEqual(originProjectFor(entry), 'p2');
+});
+
+test('originProjectFor returns null when neither originProject nor origin set', () => {
+  const entry = {};
+  assert.strictEqual(originProjectFor(entry), null);
+});
+
+test('originProjectFor falls back through falsy originProject', () => {
+  const entry = { originProject: '', origin: 'p3' };
+  assert.strictEqual(originProjectFor(entry), 'p3');
+});
+
+// ---------------------------------------------------------------------------
+// Test 1c: deriveBelongsToProject covers every || operand
+// ---------------------------------------------------------------------------
+
+test('deriveBelongsToProject returns entry.belongsTo', () => {
+  const entry = { belongsTo: 'p1' };
+  assert.strictEqual(deriveBelongsToProject(entry), 'p1');
+});
+
+test('deriveBelongsToProject returns entry.project when belongsTo absent', () => {
+  const entry = { project: 'p2' };
   assert.strictEqual(deriveBelongsToProject(entry), 'p2');
+});
+
+test('deriveBelongsToProject prefers belongsTo over project when both set', () => {
+  const entry = { belongsTo: 'p1', project: 'p2' };
+  assert.strictEqual(deriveBelongsToProject(entry), 'p1');
+});
+
+test('deriveBelongsToProject falls back to originProjectFor when belongsTo and project absent', () => {
+  const entry = { origin: 'p3' };
+  assert.strictEqual(deriveBelongsToProject(entry), 'p3');
+});
+
+test('deriveBelongsToProject returns null when all fields absent', () => {
+  const entry = {};
+  assert.strictEqual(deriveBelongsToProject(entry), null);
+});
+
+// ---------------------------------------------------------------------------
+// Test 1d: readProjectRegistry error paths (P-4: named route for error at line 22)
+// ---------------------------------------------------------------------------
+
+test('readProjectRegistry throws ENOENT when projects.json missing', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'brain-dump-test-'));
+  const projectsPath = path.join(tmp, 'projects.json');
+  // Do NOT write the file - it should not exist.
+
+  const envBackup = process.env.PROJECTS_JSON;
+  process.env.PROJECTS_JSON = projectsPath;
+
+  try {
+    assert.throws(
+      () => readProjectRegistry(),
+      (err) => err instanceof Error && (err.code === 'ENOENT' || err.message.includes('ENOENT'))
+    );
+  } finally {
+    if (envBackup === undefined) {
+      delete process.env.PROJECTS_JSON;
+    } else {
+      process.env.PROJECTS_JSON = envBackup;
+    }
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('readProjectRegistry throws SyntaxError when projects.json invalid JSON', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'brain-dump-test-'));
+  const projectsPath = path.join(tmp, 'projects.json');
+  fs.writeFileSync(projectsPath, 'not valid json {', 'utf8');
+
+  const envBackup = process.env.PROJECTS_JSON;
+  process.env.PROJECTS_JSON = projectsPath;
+
+  try {
+    assert.throws(
+      () => readProjectRegistry(),
+      (err) => err instanceof Error && (err instanceof SyntaxError || err.message.includes('JSON'))
+    );
+  } finally {
+    if (envBackup === undefined) {
+      delete process.env.PROJECTS_JSON;
+    } else {
+      process.env.PROJECTS_JSON = envBackup;
+    }
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('sortApplied resolves without throwing by default', async () => {
