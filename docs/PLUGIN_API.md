@@ -8,14 +8,14 @@ This document describes the hook points exposed by the brain-dump sort pipeline 
 
 Writes the brain-dump entry to its destination (e.g. SECOND_BRAIN_DIR, a vault note, Feature Forge).
 
-- **Default:** Writes to `SECOND_BRAIN_DIR` as a markdown file.
+- **Default:** Writes to the directory named by `SECOND_BRAIN_DIR` as a markdown file. `SECOND_BRAIN_DIR` is required and has no default; when it is unset or empty the hook throws an error that names the variable.
 - **Contract:** Can be replaced with a custom implementation. Throws on failure; the caller does not swallow.
 
 ### `readProjectRegistry()`
 
 Returns the raw project registry object (e.g. parsed `projects.json`).
 
-- **Default:** Reads from `projects.json` in the working directory.
+- **Default:** Reads the file at the path named by `PROJECTS_JSON`. `PROJECTS_JSON` is required and has no default; when it is unset or empty the hook throws an error that names the variable, and does not read from the working directory.
 - **Contract:** Can be replaced with a custom implementation (e.g. Feature Forge API, remote registry).
 
 ### `originProjectFor(entry)`
