@@ -14,12 +14,13 @@
 - [[doc/index/brain-dump-docs-agents|docs/agents/]] -- 1 file
 - [[doc/index/brain-dump-docs-leads|docs/leads/]] -- 1 file
 - [[doc/index/brain-dump-leads|leads/]] -- 1 file
+- [[doc/index/brain-dump-muttest|muttest/]] -- 3 files
 - [[doc/index/brain-dump-plugin|plugin/]] -- 1 file
 - [[doc/index/brain-dump-service|service/]] -- 1 file
 - [[doc/index/brain-dump-sorter|sorter/]] -- 1 file
 - [[doc/index/brain-dump-src|src/]] -- 3 files
 - [[doc/index/brain-dump-src-intake|src/intake/]] -- 2 files
-- [[doc/index/brain-dump-test|test/]] -- 4 files
+- [[doc/index/brain-dump-test|test/]] -- 5 files
 - [[doc/index/brain-dump-tests|tests/]] -- 1 file
 - [[doc/index/brain-dump-ui|ui/]] -- 1 file
 <!-- wiki-index:end -->
